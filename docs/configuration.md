@@ -87,12 +87,44 @@ minizen setup --no-interactive \
 #### Supported models
 
 minizen uses [pydantic-ai](https://ai.pydantic.dev/) for LLM integration.
-Any provider it supports works:
+Any provider it supports works. Set `model` to `<prefix>:<model-name>`, for
+example `anthropic:claude-haiku-5-5`.
 
-| Provider  | Example `model` value        | Required env var    |
-| --------- | ---------------------------- | ------------------- |
-| Anthropic | `anthropic:claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
-| OpenAI    | `openai:gpt-4o-mini`         | `OPENAI_API_KEY`    |
+These providers need a single API key, and `minizen setup` asks for it by name:
+
+| Provider      | `model` prefix | Required env var     | Extra needed  |
+| ------------- | -------------- | -------------------- | ------------- |
+| Anthropic     | `anthropic:`   | `ANTHROPIC_API_KEY`  | —             |
+| OpenAI        | `openai:`      | `OPENAI_API_KEY`     | —             |
+| Google Gemini | `google:`      | `GEMINI_API_KEY`     | `google`      |
+| DeepSeek      | `deepseek:`    | `DEEPSEEK_API_KEY`   | —             |
+| OpenRouter    | `openrouter:`  | `OPENROUTER_API_KEY` | —             |
+| xAI           | `xai:`         | `XAI_API_KEY`        | `xai`         |
+| Mistral       | `mistral:`     | `MISTRAL_API_KEY`    | `mistral`     |
+| Groq          | `groq:`        | `GROQ_API_KEY`       | `groq`        |
+| Cerebras      | `cerebras:`    | `CEREBRAS_API_KEY`   | —             |
+| Cohere        | `cohere:`      | `CO_API_KEY`         | `cohere`      |
+| Hugging Face  | `huggingface:` | `HF_TOKEN`           | `huggingface` |
+| Together AI   | `together:`    | `TOGETHER_API_KEY`   | —             |
+| Fireworks AI  | `fireworks:`   | `FIREWORKS_API_KEY`  | —             |
+| Alibaba Cloud | `alibaba:`     | `ALIBABA_API_KEY`    | —             |
+| Moonshot AI   | `moonshotai:`  | `MOONSHOTAI_API_KEY` | —             |
+| Z.AI          | `zai:`         | `ZAI_API_KEY`        | —             |
+
+Providers marked with an extra need their SDK installed alongside minizen,
+e.g. `uv tool install 'minizen[google]'`. Use `minizen[all]` to install every
+extra (`google`, `groq`, `mistral`, `cohere`, `bedrock`, `huggingface`, `xai`).
+
+#### Other providers
+
+Every other [pydantic-ai provider](https://ai.pydantic.dev/models/) works too,
+for example Azure (`azure:`), AWS Bedrock (`bedrock:`, extra `bedrock`),
+Google Vertex AI (`google-cloud:`, extra `google`), and Ollama (`ollama:`).
+These can need more than one setting, so `minizen setup` asks for each
+environment variable by name and value instead (leave the name blank to
+finish). For example, a local Ollama server needs only
+`OLLAMA_BASE_URL=http://localhost:11434/v1`. See the pydantic-ai docs for the
+variables each provider reads.
 
 ### `[miniflux]` section
 
@@ -149,8 +181,7 @@ Secrets are never stored in the config file. Set them in your shell or in
 | Variable                 | Purpose                                         |
 | ------------------------ | ----------------------------------------------- |
 | `MINIFLUX_API_KEY`       | Miniflux API key for authentication             |
-| `ANTHROPIC_API_KEY`      | Anthropic API key (if using an Anthropic model) |
-| `OPENAI_API_KEY`         | OpenAI API key (if using an OpenAI model)       |
+| `ANTHROPIC_API_KEY`, …   | AI provider credentials (see Supported models)  |
 | `MINIZEN_EMAIL_USERNAME` | SMTP login username                             |
 | `MINIZEN_EMAIL_PASSWORD` | SMTP login password or app password             |
 
@@ -207,7 +238,7 @@ Create `~/.config/minizen/.env` (same directory as `config.toml`):
 
 ```dotenv
 MINIFLUX_API_KEY=your-miniflux-api-key
-ANTHROPIC_API_KEY=your-anthropic-key   # or OPENAI_API_KEY
+ANTHROPIC_API_KEY=your-anthropic-key   # or your provider's key, e.g. GEMINI_API_KEY
 MINIZEN_EMAIL_USERNAME=your-smtp-username
 MINIZEN_EMAIL_PASSWORD=your-smtp-app-password
 ```
@@ -225,7 +256,7 @@ As an alternative to `.env`, export the variables in your shell profile
 
 ```bash
 export MINIFLUX_API_KEY="your-miniflux-api-key"
-export ANTHROPIC_API_KEY="your-anthropic-key"   # or OPENAI_API_KEY
+export ANTHROPIC_API_KEY="your-anthropic-key"   # or your provider's key, e.g. GEMINI_API_KEY
 export MINIZEN_EMAIL_USERNAME="your-smtp-username"
 export MINIZEN_EMAIL_PASSWORD="your-smtp-app-password"
 ```
