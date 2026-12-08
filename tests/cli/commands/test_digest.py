@@ -590,3 +590,30 @@ def test_digest_send_test_exits_on_email_error(
     # assert
     assert result.exit_code == 1
     assert "Error: Email delivery failed: auth" in result.output
+
+
+@pytest.mark.parametrize("command", ["preview", "send-test"])
+def test_digest_exits_cleanly_when_agent_init_fails(
+    mocker: MockerFixture, command: str
+) -> None:
+    # arrange
+    mocker.patch(
+        "minizen.cli.commands.digest.load_settings",
+        return_value=_make_settings_mock(),
+    )
+    mock_rss = MagicMock()
+    mock_rss.fetch_recent.return_value = [MagicMock()]
+    mocker.patch("minizen.cli.commands.digest.MinifluxProvider", return_value=mock_rss)
+    mocker.patch(
+        "minizen.cli.commands.digest.DigestAgent",
+        side_effect=AIError("install minizen[google]"),
+    )
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(app, ["digest", command])
+
+    # assert
+    assert result.exit_code == 1
+    assert not isinstance(result.exception, AIError)
+    assert "Error: install minizen[google]" in result.output

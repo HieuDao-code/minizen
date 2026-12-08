@@ -66,7 +66,7 @@ You will be prompted for:
 | **Email username**         | Your SMTP login username (often your email address)                          |
 | **Email password**         | Your SMTP password or app password (see your provider's docs)                |
 | **Miniflux API key**       | Miniflux → Settings → API Keys → Create a new API key                        |
-| **AI provider API key**    | Your provider's key (e.g. `GEMINI_API_KEY`), or env vars asked for by name   |
+| **AI provider API key**    | Your provider's key (e.g. `GOOGLE_API_KEY`), or env vars asked for by name   |
 
 ### Email provider setup
 

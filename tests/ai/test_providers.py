@@ -65,9 +65,13 @@ def test_resolve_provider_reraises_sdk_message_when_no_extra_known(
         resolve_provider(model="bedrock-mantle:x")
 
 
-def test_known_provider_keys_maps_google_to_gemini_key() -> None:
+def test_known_provider_keys_maps_google_to_google_api_key() -> None:
     # act
     result = KNOWN_PROVIDER_KEYS["google"]
 
     # assert
-    assert result == ProviderKey(label="Gemini API key", env_var="GEMINI_API_KEY")
+    assert result == ProviderKey(
+        label="Gemini API key",
+        env_var="GOOGLE_API_KEY",
+        alternatives=("GEMINI_API_KEY",),
+    )

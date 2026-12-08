@@ -583,7 +583,7 @@ def test_setup_writes_gemini_key_for_google_model(
 
     # assert
     assert result.exit_code == 0
-    assert 'GEMINI_API_KEY="gem-key"' in (tmp_path / ".env").read_text()
+    assert 'GOOGLE_API_KEY="gem-key"' in (tmp_path / ".env").read_text()
 
 
 def test_setup_prompts_generic_credentials_for_unlisted_provider(
@@ -660,7 +660,7 @@ def test_setup_generic_credentials_quotes_special_characters(tmp_path: Path) -> 
     runner = CliRunner()
 
     # act
-    runner.invoke(
+    result = runner.invoke(
         app,
         ["setup", "--config", str(config_path)],
         input=_interactive_input(
@@ -670,6 +670,7 @@ def test_setup_generic_credentials_quotes_special_characters(tmp_path: Path) -> 
     )
 
     # assert
+    assert result.exit_code == 0
     assert 'OLLAMA_API_KEY="a\\"b\\\\c"' in (tmp_path / ".env").read_text()
 
 
@@ -716,6 +717,7 @@ def test_setup_non_interactive_requires_table_provider_key(
     monkeypatch.setenv("MINIFLUX_API_KEY", "mf-key")
     monkeypatch.setenv("MINIZEN_EMAIL_USERNAME", "user")
     monkeypatch.setenv("MINIZEN_EMAIL_PASSWORD", "pass")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     runner = CliRunner()
 
@@ -738,4 +740,38 @@ def test_setup_non_interactive_requires_table_provider_key(
 
     # assert
     assert result.exit_code == 1
-    assert "environment variable GEMINI_API_KEY is not set" in result.output
+    assert "environment variable GOOGLE_API_KEY is not set" in result.output
+
+
+def test_setup_non_interactive_accepts_alternative_provider_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mocker: MockerFixture
+) -> None:
+    # arrange
+    mocker.patch("minizen.ai.providers.infer_provider_class")
+    config_path = tmp_path / "config.toml"
+    monkeypatch.setenv("MINIFLUX_API_KEY", "mf-key")
+    monkeypatch.setenv("MINIZEN_EMAIL_USERNAME", "user")
+    monkeypatch.setenv("MINIZEN_EMAIL_PASSWORD", "pass")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(
+        app,
+        [
+            "setup",
+            "--no-interactive",
+            "--config",
+            str(config_path),
+            "--from-addr",
+            "from@example.com",
+            "--to-addr",
+            "to@example.com",
+            "--model",
+            "google:gemini-x",
+        ],
+    )
+
+    # assert
+    assert result.exit_code == 0

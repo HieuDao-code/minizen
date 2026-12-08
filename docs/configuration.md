@@ -96,7 +96,7 @@ These providers need a single API key, and `minizen setup` asks for it by name:
 | ------------- | -------------- | -------------------- | ------------- |
 | Anthropic     | `anthropic:`   | `ANTHROPIC_API_KEY`  | —             |
 | OpenAI        | `openai:`      | `OPENAI_API_KEY`     | —             |
-| Google Gemini | `google:`      | `GEMINI_API_KEY`     | `google`      |
+| Google Gemini | `google:`      | `GOOGLE_API_KEY`     | `google`      |
 | DeepSeek      | `deepseek:`    | `DEEPSEEK_API_KEY`   | —             |
 | OpenRouter    | `openrouter:`  | `OPENROUTER_API_KEY` | —             |
 | xAI           | `xai:`         | `XAI_API_KEY`        | `xai`         |
@@ -110,6 +110,9 @@ These providers need a single API key, and `minizen setup` asks for it by name:
 | Alibaba Cloud | `alibaba:`     | `ALIBABA_API_KEY`    | —             |
 | Moonshot AI   | `moonshotai:`  | `MOONSHOTAI_API_KEY` | —             |
 | Z.AI          | `zai:`         | `ZAI_API_KEY`        | —             |
+
+`GEMINI_API_KEY` and `DASHSCOPE_API_KEY` also work in place of
+`GOOGLE_API_KEY` and `ALIBABA_API_KEY`.
 
 Providers marked with an extra need their SDK installed alongside minizen,
 e.g. `uv tool install 'minizen[google]'`. Use `minizen[all]` to install every
@@ -238,7 +241,7 @@ Create `~/.config/minizen/.env` (same directory as `config.toml`):
 
 ```dotenv
 MINIFLUX_API_KEY=your-miniflux-api-key
-ANTHROPIC_API_KEY=your-anthropic-key   # or your provider's key, e.g. GEMINI_API_KEY
+ANTHROPIC_API_KEY=your-anthropic-key   # or your provider's key, e.g. GOOGLE_API_KEY
 MINIZEN_EMAIL_USERNAME=your-smtp-username
 MINIZEN_EMAIL_PASSWORD=your-smtp-app-password
 ```
@@ -256,7 +259,7 @@ As an alternative to `.env`, export the variables in your shell profile
 
 ```bash
 export MINIFLUX_API_KEY="your-miniflux-api-key"
-export ANTHROPIC_API_KEY="your-anthropic-key"   # or your provider's key, e.g. GEMINI_API_KEY
+export ANTHROPIC_API_KEY="your-anthropic-key"   # or your provider's key, e.g. GOOGLE_API_KEY
 export MINIZEN_EMAIL_USERNAME="your-smtp-username"
 export MINIZEN_EMAIL_PASSWORD="your-smtp-app-password"
 ```

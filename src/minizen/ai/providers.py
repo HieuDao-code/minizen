@@ -14,11 +14,14 @@ class ProviderKey:
 
     Attributes:
         label: Human-readable prompt label (e.g. ``Gemini API key``).
-        env_var: Environment variable pydantic-ai reads the key from.
+        env_var: Environment variable the wizard writes the key to.
+        alternatives: Other environment variables pydantic-ai also accepts for
+            the same key.
     """
 
     label: str
     env_var: str
+    alternatives: tuple[str, ...] = ()
 
 
 _OPENAI_KEY = ProviderKey(label="OpenAI API key", env_var="OPENAI_API_KEY")
@@ -28,7 +31,11 @@ KNOWN_PROVIDER_KEYS: dict[str, ProviderKey] = {
     "openai": _OPENAI_KEY,
     "openai-chat": _OPENAI_KEY,
     "openai-responses": _OPENAI_KEY,
-    "google": ProviderKey(label="Gemini API key", env_var="GEMINI_API_KEY"),
+    "google": ProviderKey(
+        label="Gemini API key",
+        env_var="GOOGLE_API_KEY",
+        alternatives=("GEMINI_API_KEY",),
+    ),
     "deepseek": ProviderKey(label="DeepSeek API key", env_var="DEEPSEEK_API_KEY"),
     "openrouter": ProviderKey(label="OpenRouter API key", env_var="OPENROUTER_API_KEY"),
     "xai": ProviderKey(label="xAI API key", env_var="XAI_API_KEY"),
@@ -39,7 +46,11 @@ KNOWN_PROVIDER_KEYS: dict[str, ProviderKey] = {
     "huggingface": ProviderKey(label="Hugging Face token", env_var="HF_TOKEN"),
     "together": ProviderKey(label="Together AI API key", env_var="TOGETHER_API_KEY"),
     "fireworks": ProviderKey(label="Fireworks AI API key", env_var="FIREWORKS_API_KEY"),
-    "alibaba": ProviderKey(label="Alibaba Cloud API key", env_var="ALIBABA_API_KEY"),
+    "alibaba": ProviderKey(
+        label="Alibaba Cloud API key",
+        env_var="ALIBABA_API_KEY",
+        alternatives=("DASHSCOPE_API_KEY",),
+    ),
     "moonshotai": ProviderKey(
         label="Moonshot AI API key", env_var="MOONSHOTAI_API_KEY"
     ),

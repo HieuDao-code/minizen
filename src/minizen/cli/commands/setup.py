@@ -189,16 +189,14 @@ def _setup_non_interactive(
 
     provider = _validate_model(model)
     known = KNOWN_PROVIDER_KEYS.get(provider)
-    ai_key_vars = [known.env_var] if known is not None else []
+    required = [("MINIFLUX_API_KEY",)]
+    if known is not None:
+        required.append((known.env_var, *known.alternatives))
+    required += [("MINIZEN_EMAIL_USERNAME",), ("MINIZEN_EMAIL_PASSWORD",)]
 
-    for var in (
-        "MINIFLUX_API_KEY",
-        *ai_key_vars,
-        "MINIZEN_EMAIL_USERNAME",
-        "MINIZEN_EMAIL_PASSWORD",
-    ):
-        if not os.environ.get(var):
-            typer.echo(f"Error: environment variable {var} is not set.")
+    for names in required:
+        if not any(os.environ.get(name) for name in names):
+            typer.echo(f"Error: environment variable {names[0]} is not set.")
             raise typer.Exit(code=1)
 
     _write_config(
