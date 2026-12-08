@@ -301,25 +301,13 @@ def test_setup_interactive_exits_on_unknown_model_provider(tmp_path: Path) -> No
     result = runner.invoke(
         app,
         ["setup", "--config", str(config_path)],
-        input=(
-            "unknown:some-model\n"
-            "\n"
-            "\n"  # interests (skip)
-            "\n"  # avoid (skip)
-            "\n"
-            "\n"
-            "from@example.com\n"
-            "to@example.com\n"
-            "email-user\n"
-            "email-password\n"
-            "miniflux-api-key\n"
-            "some-api-key\n"
-        ),
+        input="unknown:some-model\n",
     )
 
     # assert
     assert result.exit_code != 0
     assert "Unknown model provider" in result.output
+    assert not config_path.exists()
 
 
 def test_setup_non_interactive_accepts_openai_model(
@@ -559,3 +547,195 @@ def test_setup_non_interactive_writes_interests_and_avoid(
         data = tomllib.load(f)
     assert data["ai"]["interests"] == ["Rust", "AI safety"]
     assert data["ai"]["avoid"] == ["sports", "crypto"]
+
+
+def _interactive_input(*, model: str, ai_lines: str) -> str:
+    return (
+        f"{model}\n"
+        "\n"  # top_n
+        "\n"  # interests
+        "\n"  # avoid
+        "\n"  # smtp host
+        "\n"  # smtp port
+        "from@example.com\n"
+        "to@example.com\n"
+        "email-user\n"
+        "email-password\n"
+        "miniflux-api-key\n"
+        f"{ai_lines}"
+    )
+
+
+def test_setup_writes_gemini_key_for_google_model(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    # arrange
+    mocker.patch("minizen.ai.providers.infer_provider_class")
+    config_path = tmp_path / "config.toml"
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(
+        app,
+        ["setup", "--config", str(config_path)],
+        input=_interactive_input(model="google:gemini-x", ai_lines="gem-key\n"),
+    )
+
+    # assert
+    assert result.exit_code == 0
+    assert 'GEMINI_API_KEY="gem-key"' in (tmp_path / ".env").read_text()
+
+
+def test_setup_prompts_generic_credentials_for_unlisted_provider(
+    tmp_path: Path,
+) -> None:
+    # arrange
+    config_path = tmp_path / "config.toml"
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(
+        app,
+        ["setup", "--config", str(config_path)],
+        input=_interactive_input(
+            model="ollama:llama3",
+            ai_lines="OLLAMA_BASE_URL\nhttp://host:11434/v1\n\n",
+        ),
+    )
+
+    # assert
+    assert result.exit_code == 0
+    assert "No built-in credential prompt for 'ollama'" in result.output
+    content = (tmp_path / ".env").read_text()
+    assert 'OLLAMA_BASE_URL="http://host:11434/v1"' in content
+
+
+def test_setup_generic_credentials_allows_none(tmp_path: Path) -> None:
+    # arrange
+    config_path = tmp_path / "config.toml"
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(
+        app,
+        ["setup", "--config", str(config_path)],
+        input=_interactive_input(model="ollama:llama3", ai_lines="\n"),
+    )
+
+    # assert
+    assert result.exit_code == 0
+    assert (tmp_path / ".env").read_text() == (
+        'MINIFLUX_API_KEY="miniflux-api-key"\n'
+        'MINIZEN_EMAIL_USERNAME="email-user"\n'
+        'MINIZEN_EMAIL_PASSWORD="email-password"\n'
+    )
+
+
+def test_setup_generic_credentials_reprompts_on_invalid_name(tmp_path: Path) -> None:
+    # arrange
+    config_path = tmp_path / "config.toml"
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(
+        app,
+        ["setup", "--config", str(config_path)],
+        input=_interactive_input(
+            model="ollama:llama3",
+            ai_lines="my key\nOLLAMA_API_KEY\nk\n\n",
+        ),
+    )
+
+    # assert
+    assert result.exit_code == 0
+    assert "Invalid env var name: my key" in result.output
+    content = (tmp_path / ".env").read_text()
+    assert 'OLLAMA_API_KEY="k"' in content
+    assert "my key" not in content
+
+
+def test_setup_generic_credentials_quotes_special_characters(tmp_path: Path) -> None:
+    # arrange
+    config_path = tmp_path / "config.toml"
+    runner = CliRunner()
+
+    # act
+    runner.invoke(
+        app,
+        ["setup", "--config", str(config_path)],
+        input=_interactive_input(
+            model="ollama:llama3",
+            ai_lines='OLLAMA_API_KEY\na"b\\c\n\n',
+        ),
+    )
+
+    # assert
+    assert 'OLLAMA_API_KEY="a\\"b\\\\c"' in (tmp_path / ".env").read_text()
+
+
+def test_setup_non_interactive_accepts_unlisted_provider_without_ai_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # arrange
+    config_path = tmp_path / "config.toml"
+    monkeypatch.setenv("MINIFLUX_API_KEY", "mf-key")
+    monkeypatch.setenv("MINIZEN_EMAIL_USERNAME", "user")
+    monkeypatch.setenv("MINIZEN_EMAIL_PASSWORD", "pass")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(
+        app,
+        [
+            "setup",
+            "--no-interactive",
+            "--config",
+            str(config_path),
+            "--from-addr",
+            "from@example.com",
+            "--to-addr",
+            "to@example.com",
+            "--model",
+            "ollama:llama3",
+        ],
+    )
+
+    # assert
+    assert result.exit_code == 0
+    assert config_path.exists()
+
+
+def test_setup_non_interactive_requires_table_provider_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mocker: MockerFixture
+) -> None:
+    # arrange
+    mocker.patch("minizen.ai.providers.infer_provider_class")
+    config_path = tmp_path / "config.toml"
+    monkeypatch.setenv("MINIFLUX_API_KEY", "mf-key")
+    monkeypatch.setenv("MINIZEN_EMAIL_USERNAME", "user")
+    monkeypatch.setenv("MINIZEN_EMAIL_PASSWORD", "pass")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    runner = CliRunner()
+
+    # act
+    result = runner.invoke(
+        app,
+        [
+            "setup",
+            "--no-interactive",
+            "--config",
+            str(config_path),
+            "--from-addr",
+            "from@example.com",
+            "--to-addr",
+            "to@example.com",
+            "--model",
+            "google:gemini-x",
+        ],
+    )
+
+    # assert
+    assert result.exit_code == 1
+    assert "environment variable GEMINI_API_KEY is not set" in result.output

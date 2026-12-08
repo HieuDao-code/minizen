@@ -1,12 +1,14 @@
 """Interactive and non-interactive setup wizard for minizen."""
 
 import os
+import re
 from pathlib import Path
 from typing import Annotated
 
 import tomli_w
 import typer
 
+from minizen.ai.providers import KNOWN_PROVIDER_KEYS, resolve_provider
 from minizen.config.defaults import (
     DEFAULT_CONFIG_PATH,
     DEFAULT_MINIFLUX_URL,
@@ -15,27 +17,56 @@ from minizen.config.defaults import (
     DEFAULT_SMTP_PORT,
     DEFAULT_TOP_N,
 )
+from minizen.exceptions import AIError
+
+_ENV_VAR_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
-def _provider_key_info(model: str) -> tuple[str, str]:
-    """Return the prompt label and env var name for the AI provider API key.
+def _validate_model(model: str) -> str:
+    """Check that *model* names a usable pydantic-ai provider, exiting if not.
 
     Args:
         model: pydantic-ai model identifier (e.g. ``anthropic:claude-haiku-5-5``).
 
     Returns:
-        A tuple of (prompt_label, env_var_name).
+        The provider name (e.g. ``anthropic``).
 
     Raises:
-        typer.Exit: If the model prefix is not a recognised provider.
+        typer.Exit: If the provider is unknown or its SDK is not installed.
     """
-    if model.startswith("anthropic:"):
-        return "Anthropic API key", "ANTHROPIC_API_KEY"
-    if model.startswith("openai:"):
-        return "OpenAI API key", "OPENAI_API_KEY"
-    prefix = model.split(":", maxsplit=1)[0] if ":" in model else model
-    typer.echo(f"Error: Unknown model provider: {prefix}")
-    raise typer.Exit(code=1)
+    try:
+        return resolve_provider(model=model)
+    except AIError as exc:
+        typer.echo(f"Error: {exc}")
+        raise typer.Exit(code=1) from exc
+
+
+def _prompt_ai_credentials(provider: str) -> dict[str, str]:
+    """Prompt for the environment variables the AI provider needs.
+
+    Providers in ``KNOWN_PROVIDER_KEYS`` get a single named prompt. Any other
+    provider gets a repeated name/value prompt that ends on a blank name.
+
+    Args:
+        provider: pydantic-ai provider name (e.g. ``google``).
+
+    Returns:
+        Mapping of environment variable name to value, possibly empty.
+    """
+    known = KNOWN_PROVIDER_KEYS.get(provider)
+    if known is not None:
+        return {known.env_var: typer.prompt(known.label, hide_input=True)}
+    typer.echo(
+        f"No built-in credential prompt for '{provider}'. Enter the environment "
+        "variables it needs (blank name to finish)."
+    )
+    credentials: dict[str, str] = {}
+    while name := typer.prompt("Env var name", default="", show_default=False):
+        if not _ENV_VAR_NAME.fullmatch(name):
+            typer.echo(f"Invalid env var name: {name}")
+            continue
+        credentials[name] = typer.prompt(f"{name} value", hide_input=True)
+    return credentials
 
 
 def _parse_comma_list(value: str | None) -> list[str]:
@@ -156,11 +187,13 @@ def _setup_non_interactive(
         typer.echo("Error: --to-addr is required in non-interactive mode.")
         raise typer.Exit(code=1)
 
-    _, ai_key_var = _provider_key_info(model)
+    provider = _validate_model(model)
+    known = KNOWN_PROVIDER_KEYS.get(provider)
+    ai_key_vars = [known.env_var] if known is not None else []
 
     for var in (
         "MINIFLUX_API_KEY",
-        ai_key_var,
+        *ai_key_vars,
         "MINIZEN_EMAIL_USERNAME",
         "MINIZEN_EMAIL_PASSWORD",
     ):
@@ -211,6 +244,7 @@ def _setup_interactive(
     typer.echo("--------------------")
 
     resolved_model = typer.prompt("AI model", default=model or DEFAULT_MODEL)
+    provider = _validate_model(resolved_model)
     resolved_top_n = typer.prompt(
         "Number of top articles", default=top_n or DEFAULT_TOP_N
     )
@@ -234,8 +268,7 @@ def _setup_interactive(
     email_password = typer.prompt("Email password (App Password)", hide_input=True)
     miniflux_api_key = typer.prompt("Miniflux API key", hide_input=True)
 
-    key_label, key_env_var = _provider_key_info(resolved_model)
-    ai_api_key = typer.prompt(key_label, hide_input=True)
+    ai_credentials = _prompt_ai_credentials(provider)
 
     _write_config(
         config=config,
@@ -250,10 +283,13 @@ def _setup_interactive(
     )
 
     env_path = config.parent / ".env"
+    ai_lines = "".join(
+        f"{name}={_quote_env_value(value)}\n" for name, value in ai_credentials.items()
+    )
     _write_secret_file(
         env_path,
         f"MINIFLUX_API_KEY={_quote_env_value(miniflux_api_key)}\n"
-        f"{key_env_var}={_quote_env_value(ai_api_key)}\n"
+        f"{ai_lines}"
         f"MINIZEN_EMAIL_USERNAME={_quote_env_value(email_username)}\n"
         f"MINIZEN_EMAIL_PASSWORD={_quote_env_value(email_password)}\n",
     )
