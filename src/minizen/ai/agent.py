@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.exceptions import AgentRunError
 
+from minizen.ai.providers import resolve_provider
 from minizen.exceptions import AIError
 
 if TYPE_CHECKING:
@@ -164,7 +165,11 @@ class DigestAgent:
             avoid: Topics to exclude when selecting articles.
             preferred_categories: Miniflux category names to prefer when selecting
                 articles.
+
+        Raises:
+            AIError: If the model's provider is unknown or its SDK is not installed.
         """
+        resolve_provider(model=model)
         logger.debug(
             "Initialising DigestAgent: model=%s, top_n=%d, max_words=%d",
             model,
