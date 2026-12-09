@@ -8,12 +8,15 @@ minizen supports [Miniflux](https://miniflux.app) only — either the hosted ver
 ## Which AI providers and models work?
 
 minizen uses [pydantic-ai](https://ai.pydantic.dev/) under the hood,
-so any provider it supports will work. Tested providers:
+so any provider it supports will work: Anthropic, OpenAI, Google Gemini,
+DeepSeek, OpenRouter, xAI, Mistral, Groq, Ollama, AWS Bedrock, Azure and more.
+Set `model` to `<provider>:<model-name>` (e.g. `anthropic:claude-haiku-5-5`)
+and provide that provider's API key.
 
-- **Anthropic** — set `model = "anthropic:claude-haiku-5-5"` and provide `ANTHROPIC_API_KEY`
-- **OpenAI** — set `model = "openai:gpt-4o-mini"` and provide `OPENAI_API_KEY`
-
-See the [Configuration reference](configuration.md) for the full list of env vars.
+Some providers need their SDK installed as an extra, e.g.
+`uv tool install 'minizen[google]'`. See the
+[Configuration reference](configuration.md#supported-models) for the full list of
+prefixes, env vars and extras.
 
 ## Can I use a non-Gmail SMTP server?
 

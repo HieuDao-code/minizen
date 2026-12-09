@@ -401,3 +401,23 @@ def test_agent_initialized_with_preference_block_when_preferred_categories_set(
         "Prefer articles from these Miniflux categories"
         " (in order of preference): Tech, Science"
     ) in call_kwargs["system_prompt"]
+
+
+def test_init_raises_ai_error_for_unknown_provider() -> None:
+    # act / assert
+    with pytest.raises(AIError, match="Unknown model provider: foo"):
+        DigestAgent(model="foo:bar", top_n=5)
+
+
+def test_init_raises_ai_error_when_provider_sdk_missing(mocker: MockerFixture) -> None:
+    # arrange
+    mocker.patch(
+        "minizen.ai.agent.resolve_provider",
+        side_effect=AIError("install minizen[google]"),
+    )
+    mock_agent_cls = mocker.patch("minizen.ai.agent.Agent")
+
+    # act / assert
+    with pytest.raises(AIError, match=r"install minizen\[google\]"):
+        DigestAgent(model="google:gemini-x", top_n=5)
+    mock_agent_cls.assert_not_called()
