@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build>=0.13.7,<0.14"]
+requires = ["uv_build>=0.13.12,<0.14"]
 build-backend = "uv_build"
 
 [project]
@@ -34,7 +34,7 @@ dependencies = [
   "pyyaml>=6.0.3,<7.0.0",
   "tenacity>=9.2.1,<10.0.0",
   "tomli-w>=1.2.0,<2.0.0",
-  "typer>=0.28.0,<0.29.0",
+  "typer>=0.29.3,<0.30.0",
 ]
 
 [project.urls]
@@ -58,18 +58,18 @@ dev = [
   { include-group = "test" },
   { include-group = "typing" },
 ]
-docs = ["zensical==0.1.0"]
-lint = ["ruff==0.17.4"]
-miscellaneous = ["prek==0.5.10"]
-release = ["commitizen==4.19.3"]
-security = ["zizmor==1.32.0"]
+docs = ["zensical==0.1.4"]
+lint = ["ruff==0.17.6"]
+miscellaneous = ["prek==0.6.0"]
+release = ["commitizen==4.20.1"]
+security = ["zizmor==1.33.1"]
 test = [
   "freezegun==1.5.5",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "pytest-mock==3.17.0",
 ]
-typing = ["ty==0.0.99", "types-pyyaml==6.0.12.20261103"]
+typing = ["ty==1.0.0", "types-pyyaml==6.0.12.20261122"]
 
 [tool.uv]
 exclude-newer = "1 week"
