@@ -26,12 +26,12 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-  "miniflux>=1.1.6,<2.0.0",
+  "miniflux>=1.2.0,<2.0.0",
   "mistune>=3.4.0,<4.0.0",
-  "pydantic>=2.14.3,<3.0.0",
-  "pydantic-ai-slim[anthropic,openai]>=2.66.0,<3.0.0",
+  "pydantic>=2.14.4,<3.0.0",
+  "pydantic-ai-slim[anthropic,openai]>=2.77.0,<3.0.0",
   "python-dotenv>=1.2.4,<2.0.0",
-  "pyyaml>=6.0.3,<7.0.0",
+  "pyyaml>=6.0.4,<7.0.0",
   "tenacity>=9.2.1,<10.0.0",
   "tomli-w>=1.2.0,<2.0.0",
   "typer>=0.29.3,<0.30.0",

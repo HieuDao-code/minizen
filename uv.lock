@@ -684,12 +684,12 @@ typing = [
 
 [package.metadata]
 requires-dist = [
-    { name = "miniflux", specifier = ">=1.1.6,<2.0.0" },
+    { name = "miniflux", specifier = ">=1.2.0,<2.0.0" },
     { name = "mistune", specifier = ">=3.4.0,<4.0.0" },
-    { name = "pydantic", specifier = ">=2.14.3,<3.0.0" },
-    { name = "pydantic-ai-slim", extras = ["anthropic", "openai"], specifier = ">=2.66.0,<3.0.0" },
+    { name = "pydantic", specifier = ">=2.14.4,<3.0.0" },
+    { name = "pydantic-ai-slim", extras = ["anthropic", "openai"], specifier = ">=2.77.0,<3.0.0" },
     { name = "python-dotenv", specifier = ">=1.2.4,<2.0.0" },
-    { name = "pyyaml", specifier = ">=6.0.3,<7.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.4,<7.0.0" },
     { name = "tenacity", specifier = ">=9.2.1,<10.0.0" },
     { name = "tomli-w", specifier = ">=1.2.0,<2.0.0" },
     { name = "typer", specifier = ">=0.29.3,<0.30.0" },
