@@ -43,10 +43,10 @@ jobs:
           commitizen_version: ${{ steps.cz-version.outputs.version }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.1
         with:
           enable-cache: false
-          version: 0.13.7
+          version: 0.13.12
 
       - name: Export runtime constraints
         run: |
