@@ -13,7 +13,7 @@
   "automerge": true,
   // Version of gh-actions-lock Renovate uses to regenerate actions.lock; keep in sync with the other pins.
   "constraints": {
-    "ghActionsLock": "v0.4.1"
+    "ghActionsLock": "v0.5.1"
   },
   // flake.lock is updated by `just update`.
   "nix": {
