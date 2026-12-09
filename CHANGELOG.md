@@ -1,3 +1,9 @@
+## 0.10.0 (2026-12-09)
+
+### Feat
+
+- support all pydantic-ai model providers (#40)
+
 ## 0.9.0 (2026-10-22)
 
 ### Feat
