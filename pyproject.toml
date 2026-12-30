@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build>=0.13.12,<0.14"]
+requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
 [project]
@@ -68,10 +68,10 @@ dev = [
   { include-group = "test" },
   { include-group = "typing" },
 ]
-docs = ["zensical==0.1.4"]
-lint = ["ruff==0.17.6"]
-miscellaneous = ["prek==0.6.0"]
-release = ["commitizen==4.20.1"]
+docs = ["zensical==0.1.7"]
+lint = ["ruff==0.17.8"]
+miscellaneous = ["prek==0.6.2"]
+release = ["commitizen==4.21.1"]
 security = ["zizmor==1.33.1"]
 test = [
   "freezegun==1.5.5",
@@ -79,12 +79,10 @@ test = [
   "pytest-cov==7.1.0",
   "pytest-mock==3.17.0",
 ]
-typing = ["ty==1.0.0", "types-pyyaml==6.0.12.20261122"]
+typing = ["ty==1.5.0", "types-pyyaml==6.0.12.20261223"]
 
 [tool.uv]
 exclude-newer = "1 week"
-# CA bundle fixes are security updates; take them without the cooldown.
-exclude-newer-package = { certifi = false }
 # xai-sdk pins packaging<26 while commitizen needs packaging>=26.
 conflicts = [
   [{ extra = "xai" }, { group = "release" }],
