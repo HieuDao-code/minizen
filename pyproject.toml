@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build>=0.13.12,<0.14"]
+requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
 [project]
@@ -68,10 +68,10 @@ dev = [
   { include-group = "test" },
   { include-group = "typing" },
 ]
-docs = ["zensical==0.1.4"]
-lint = ["ruff==0.17.6"]
-miscellaneous = ["prek==0.6.0"]
-release = ["commitizen==4.20.1"]
+docs = ["zensical==0.1.7"]
+lint = ["ruff==0.17.8"]
+miscellaneous = ["prek==0.6.2"]
+release = ["commitizen==4.21.1"]
 security = ["zizmor==1.33.1"]
 test = [
   "freezegun==1.5.5",
@@ -79,12 +79,10 @@ test = [
   "pytest-cov==7.1.0",
   "pytest-mock==3.17.0",
 ]
-typing = ["ty==1.0.0", "types-pyyaml==6.0.12.20261122"]
+typing = ["ty==1.5.0"]
 
 [tool.uv]
 exclude-newer = "1 week"
-# CA bundle fixes are security updates; take them without the cooldown.
-exclude-newer-package = { certifi = false }
 # xai-sdk pins packaging<26 while commitizen needs packaging>=26.
 conflicts = [
   [{ extra = "xai" }, { group = "release" }],
@@ -107,9 +105,9 @@ target-version = "py314"
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-  "B904",   # raise-without-from-inside-except
-  "COM812", # missing-trailing-comma
-  "CPY001", # missing-copyright-notice
+  "B904",  # raise-without-from-inside-except
+  "COM812",  # missing-trailing-comma
+  "CPY001",  # missing-copyright-notice
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -117,23 +115,23 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = [
-  "D",       # pydocstyle
-  "PLR2004", # magic-value-comparison
-  "PLR0913", # too-many-arguments
-  "S101",    # assert
-  "S105",    # hardcoded-password-string
-  "S106",    # hardcoded-password-func-arg
+  "D",  # pydocstyle
+  "PLR2004",  # magic-value-comparison
+  "PLR0913",  # too-many-arguments
+  "S101",  # assert
+  "S105",  # hardcoded-password-string
+  "S106",  # hardcoded-password-func-arg
 ]
 "src/minizen/ai/agent.py" = [
-  "PLR0913", # too-many-arguments
+  "PLR0913",  # too-many-arguments
 ]
 "src/minizen/cli/**" = [
   "FBT002",  # boolean-default-value-positional-argument
-  "PLR0913", # too-many-arguments
-  "TC003",   # typing-only-standard-library-import
+  "PLR0913",  # too-many-arguments
+  "TC003",  # typing-only-standard-library-import
 ]
 "src/minizen/providers/email/template.py" = [
-  "E501", # line-too-long
+  "E501",  # line-too-long
 ]
 
 [tool.ruff.lint.isort]
@@ -178,7 +176,7 @@ commands = [["ruff", "check"], ["ruff", "format", "--check"]]
 description = "Run security checks"
 skip_install = true
 dependency_groups = ["security"]
-commands = [["uv", "audit"], ["zizmor", '.', "--persona", "auditor"]]
+commands = [["uv", "audit"], ["zizmor", ".", "--persona", "auditor"]]
 
 [tool.tox.env.typing]
 description = "Run type checks"
