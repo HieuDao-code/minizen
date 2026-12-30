@@ -107,9 +107,9 @@ target-version = "py314"
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-  "B904",   # raise-without-from-inside-except
-  "COM812", # missing-trailing-comma
-  "CPY001", # missing-copyright-notice
+  "B904",  # raise-without-from-inside-except
+  "COM812",  # missing-trailing-comma
+  "CPY001",  # missing-copyright-notice
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -117,23 +117,23 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = [
-  "D",       # pydocstyle
-  "PLR2004", # magic-value-comparison
-  "PLR0913", # too-many-arguments
-  "S101",    # assert
-  "S105",    # hardcoded-password-string
-  "S106",    # hardcoded-password-func-arg
+  "D",  # pydocstyle
+  "PLR2004",  # magic-value-comparison
+  "PLR0913",  # too-many-arguments
+  "S101",  # assert
+  "S105",  # hardcoded-password-string
+  "S106",  # hardcoded-password-func-arg
 ]
 "src/minizen/ai/agent.py" = [
-  "PLR0913", # too-many-arguments
+  "PLR0913",  # too-many-arguments
 ]
 "src/minizen/cli/**" = [
   "FBT002",  # boolean-default-value-positional-argument
-  "PLR0913", # too-many-arguments
-  "TC003",   # typing-only-standard-library-import
+  "PLR0913",  # too-many-arguments
+  "TC003",  # typing-only-standard-library-import
 ]
 "src/minizen/providers/email/template.py" = [
-  "E501", # line-too-long
+  "E501",  # line-too-long
 ]
 
 [tool.ruff.lint.isort]
@@ -178,7 +178,7 @@ commands = [["ruff", "check"], ["ruff", "format", "--check"]]
 description = "Run security checks"
 skip_install = true
 dependency_groups = ["security"]
-commands = [["uv", "audit"], ["zizmor", '.', "--persona", "auditor"]]
+commands = [["uv", "audit"], ["zizmor", ".", "--persona", "auditor"]]
 
 [tool.tox.env.typing]
 description = "Run type checks"

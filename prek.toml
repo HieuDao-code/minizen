@@ -4,29 +4,29 @@ cooldown_days = 7
 # ruff
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "9026c9127e153371d7a78dfcb0c45ae2046a3d10"                          # frozen: v0.17.6
+rev = "9026c9127e153371d7a78dfcb0c45ae2046a3d10"  # frozen: v0.17.6
 hooks = [{ id = "ruff-check", args = ["--fix"] }, { id = "ruff-format" }]
 
 # uv
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
-rev = "0948b7db0bf782a0cf57e1f3ddf12a9a05ef6d40"    # frozen: 0.13.12
+rev = "0948b7db0bf782a0cf57e1f3ddf12a9a05ef6d40"  # frozen: 0.13.12
 hooks = [{ id = "uv-audit" }, { id = "uv-lock" }]
 
 # zizmor
 [[repos]]
 repo = "https://github.com/zizmorcore/zizmor-pre-commit"
-rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8"             # frozen: v1.33.1
+rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8"  # frozen: v1.33.1
 hooks = [{ id = "zizmor", args = ["--persona", "auditor"] }]
 
 # commitizen
 [[repos]]
 repo = "https://github.com/commitizen-tools/commitizen"
-rev = "fb3d172721d67324b2b85cce07abe9caa3cea492"        # frozen: v4.20.1
+rev = "fb3d172721d67324b2b85cce07abe9caa3cea492"  # frozen: v4.20.1
 hooks = [{ id = "commitizen", stages = ["pre-push"] }]
 
 # ty
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
-rev = "fd00f93b7c358efd655079ccb094c0dc2afef32b"        # frozen: v1.0.0
+rev = "fd00f93b7c358efd655079ccb094c0dc2afef32b"  # frozen: v1.0.0
 hooks = [{ id = "ty" }]
